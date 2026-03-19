@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PackRight — Smart Trip Packing List Builder</title>
+  <meta name="description" content="Build a smart, interactive packing checklist for any trip in seconds. Pick your destination, trip length, and activities — get a tailored list you can check off, edit, and share.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://packright.builtbycrew.online/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PackRight — Smart Trip Packing List Builder">
+  <meta property="og:description" content="Build a smart, interactive packing checklist for any trip in seconds. Pick your destination, trip length, and activities — get a tailored list you can check off, edit, and share.">
+  <meta property="og:url" content="https://packright.builtbycrew.online/">
+  <meta property="og:site_name" content="BuiltByCrew">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="PackRight — Smart Trip Packing List Builder">
+  <meta name="twitter:description" content="Build a smart, interactive packing checklist for any trip in seconds. Pick your destination, trip length, and activities — get a tailored list you can check off, edit, and share.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23FF6B4A'/><text x='16' y='23' font-size='20' text-anchor='middle' fill='white'>🎒</text></svg>">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --coral: #FF6B4A;
+      --green: #2D8B55;
+      --yellow: #F9D94E;
+      --cream: #FFF8EF;
+      --coral-dark: #e85533;
+      --green-dark: #206040;
+      --green-light: #e8f5ee;
+      --coral-light: #fff0ec;
+      --shadow: 0 4px 16px rgba(255,107,74,0.18);
+      --shadow-lg: 0 8px 32px rgba(45,139,85,0.18);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      background: var(--cream);
+      color: #2a2a1e;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Leafy background motifs */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -60px; right: -60px;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(45,139,85,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -80px; left: -80px;
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, rgba(255,107,74,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ============ HEADER ============ */
+    header {
+      background: linear-gradient(135deg, var(--coral) 0%, #ff8c6e 50%, var(--coral-dark) 100%);
+      color: white;
+      padding: 32px 20px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      animation: slideDown 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    header::before {
+      content: '🌴';
+      position: absolute; top: 10px; left: 16px;
+      font-size: 40px; opacity: 0.25;
+      animation: sway 4s ease-in-out infinite;
+    }
+    header::after {
+      content: '🌿';
+      position: absolute; top: 8px; right: 16px;
+      font-size: 36px; opacity: 0.25;
+      animation: sway 5s ease-in-out infinite reverse;
+    }
+
+    .header-emoji {
+      font-size: 56px;
+      display: block;
+      margin-bottom: 8px;
+      animation: bounceIn 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.2s both;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      animation: fadeUp 0.6s ease 0.3s both;
+    }
+
+    .tagline {
+      font-size: 1rem;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-top: 6px;
+      animation: fadeUp 0.6s ease 0.4s both;
+    }
+
+    /* ============ PROGRESS BAR ============ */
+    .progress-container {
+      background: white;
+      border-radius: 0 0 var(--radius) var(--radius);
+      margin: -20px 16px 0;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      z-index: 10;
+      animation: fadeUp 0.6s ease 0.5s both;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .progress-label {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--green);
+    }
+
+    .progress-count {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--coral);
+    }
+
+    .progress-track {
+      height: 12px;
+      background: #f0ebe3;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 2px solid #e8e0d4;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green) 0%, #4db87a 100%);
+      border-radius: 99px;
+      transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+      min-width: 0;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 24px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
+      animation: shimmer 1.5s ease-in-out infinite;
+    }
+
+    /* ============ MAIN LAYOUT ============ */
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 100px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ============ CONFIGURE PANEL ============ */
+    .config-panel {
+      background: white;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      border: 2px solid #f0ebe3;
+      animation: fadeUp 0.6s ease 0.6s both;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--coral);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--green);
+      margin-bottom: 10px;
+    }
+
+    /* ============ DESTINATION SELECTOR ============ */
+    .dest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .dest-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 8px;
+      border: 2.5px solid #e8e0d4;
+      border-radius: var(--radius-sm);
+      background: white;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #6b6455;
+      min-height: 80px;
+    }
+
+    .dest-btn .dest-icon {
+      font-size: 26px;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .dest-btn:hover {
+      border-color: var(--coral);
+      background: var(--coral-light);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255,107,74,0.2);
+    }
+
+    .dest-btn:hover .dest-icon { transform: scale(1.2) rotate(-5deg); }
+
+    .dest-btn.active {
+      border-color: var(--coral);
+      background: linear-gradient(135deg, var(--coral) 0%, #ff8c6e 100%);
+      color: white;
+      box-shadow: 0 4px 16px rgba(255,107,74,0.4);
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .dest-btn:active { transform: scale(0.96) !important; }
+
+    /* ============ TRIP LENGTH ============ */
+    .length-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .length-btn {
+      padding: 12px 8px;
+      border: 2.5px solid #e8e0d4;
+      border-radius: var(--radius-sm);
+      background: white;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #6b6455;
+      text-align: center;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .length-btn:hover {
+      border-color: var(--yellow);
+      background: #fffbe8;
+      transform: translateY(-2px);
+    }
+
+    .length-btn.active {
+      border-color: var(--yellow);
+      background: linear-gradient(135deg, var(--yellow) 0%, #fce83a 100%);
+      color: #5a4800;
+      box-shadow: 0 4px 16px rgba(249,217,78,0.5);
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    .length-btn:active { transform: scale(0.96) !important; }
+
+    /* ============ ACTIVITIES ============ */
+    .activity-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .activity-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 14px;
+      border: 2px solid #e8e0d4;
+      border-radius: 99px;
+      background: white;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: #6b6455;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      user-select: none;
+      min-height: 44px;
+    }
+
+    .activity-chip:hover {
+      border-color: var(--green);
+      background: var(--green-light);
+      transform: translateY(-1px);
+    }
+
+    .activity-chip.active {
+      border-color: var(--green);
+      background: linear-gradient(135deg, var(--green) 0%, #3aaa6a 100%);
+      color: white;
+      box-shadow: 0 3px 10px rgba(45,139,85,0.35);
+    }
+
+    .activity-chip:active { transform: scale(0.95) !important; }
+
+    /* ============ GENERATE BUTTON ============ */
+    .generate-btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, var(--coral) 0%, var(--coral-dark) 100%);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 900;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 4px 16px rgba(255,107,74,0.4), 0 2px 0 rgba(0,0,0,0.1);
+      letter-spacing: 0.3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .generate-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 0; height: 0;
+      background: rgba(255,255,255,0.25);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.4s ease, height 0.4s ease;
+    }
+
+    .generate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(255,107,74,0.5);
+    }
+
+    .generate-btn:hover::before {
+      width: 300px; height: 300px;
+    }
+
+    .generate-btn:active {
+      transform: scale(0.96) translateY(0);
+      box-shadow: 0 2px 8px rgba(255,107,74,0.4);
+    }
+
+    /* ============ LIST SECTION ============ */
+    .list-section {
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .list-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      min-height: 44px;
+    }
+
+    .action-btn:active { transform: scale(0.96); }
+
+    .btn-share {
+      background: var(--green);
+      color: white;
+      box-shadow: 0 3px 10px rgba(45,139,85,0.35);
+    }
+
+    .btn-share:hover {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-print {
+      background: white;
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    .btn-print:hover {
+      background: var(--green-light);
+      transform: translateY(-1px);
+    }
+
+    .btn-reset {
+      background: white;
+      color: var(--coral);
+      border-color: var(--coral);
+      margin-left: auto;
+    }
+
+    .btn-reset:hover {
+      background: var(--coral-light);
+      transform: translateY(-1px);
+    }
+
+    /* ============ CATEGORY CARD ============ */
+    .category-card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 2px solid #f0ebe3;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .category-icon {
+      font-size: 24px;
+      width: 44px; height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--cream);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+
+    .category-title-row {
+      flex: 1;
+    }
+
+    .category-name {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #2a2a1e;
+    }
+
+    .category-count {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #8a8070;
+    }
+
+    .category-toggle {
+      font-size: 18px;
+      color: #a09080;
+      transition: transform 0.25s ease;
+    }
+
+    .category-card.collapsed .category-toggle { transform: rotate(-90deg); }
+    .category-card.collapsed .category-items { display: none; }
+
+    /* ============ CHECKLIST ITEMS ============ */
+    .category-items { list-style: none; }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f5f0e8;
+      transition: background 0.15s ease;
+      border-radius: var(--radius-sm);
+    }
+
+    .checklist-item:last-child { border-bottom: none; }
+
+    .checklist-item:hover { background: rgba(255,107,74,0.04); }
+
+    .item-checkbox {
+      width: 44px; height: 44px;
+      border: 2.5px solid #d5cec2;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+      background: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .item-checkbox::after {
+      content: '✓';
+      font-size: 15px;
+      font-weight: 900;
+      color: white;
+      opacity: 0;
+      transform: scale(0) rotate(-10deg);
+      transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .checklist-item.checked .item-checkbox {
+      background: var(--green);
+      border-color: var(--green);
+      box-shadow: 0 2px 8px rgba(45,139,85,0.4);
+    }
+
+    .checklist-item.checked .item-checkbox::after {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .item-text {
+      flex: 1;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checklist-item.checked .item-text {
+      text-decoration: line-through;
+      color: #aaa09a;
+    }
+
+    .item-qty {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #a09080;
+      background: #f5f0e8;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .item-delete {
+      opacity: 0;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: #c0b8b0;
+      padding: 0;
+      min-width: 44px;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .checklist-item:hover .item-delete {
+      opacity: 1;
+    }
+
+    .item-delete:hover {
+      color: var(--coral);
+      transform: scale(1.2);
+    }
+
+    /* ============ ADD ITEM ROW ============ */
+    .add-item-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px dashed #e8e0d4;
+    }
+
+    .add-item-input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 2px solid #e8e0d4;
+      border-radius: var(--radius-sm);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: #faf7f2;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .add-item-input:focus {
+      border-color: var(--coral);
+      background: white;
+    }
+
+    .add-item-btn {
+      padding: 10px 16px;
+      background: var(--coral);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      white-space: nowrap;
+    }
+
+    .add-item-btn:hover {
+      background: var(--coral-dark);
+      transform: translateY(-1px);
+    }
+
+    .add-item-btn:active { transform: scale(0.95); }
+
+    /* ============ EMPTY STATE ============ */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      animation: fadeUp 0.6s ease 0.7s both;
+    }
+
+    .empty-icon {
+      font-size: 72px;
+      display: block;
+      margin-bottom: 16px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .empty-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--coral);
+      margin-bottom: 8px;
+    }
+
+    .empty-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #8a8070;
+    }
+
+    /* ============ TOAST ============ */
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--green);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ============ AD SLOT ============ */
+    #ad-slot {
+      background: #f5f0e8;
+      border: 2px dashed #d5cec2;
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      text-align: center;
+      color: #a09080;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 24px 0;
+    }
+
+    /* ============ FOOTER ============ */
+    footer {
+      background: white;
+      border-top: 2px solid #f0ebe3;
+      text-align: center;
+      padding: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #a09080;
+      margin-top: 40px;
+    }
+
+    footer a {
+      color: var(--coral);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* ============ CONFETTI PARTICLES ============ */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 50%;
+      animation: particleFly 0.8s ease-out forwards;
+    }
+
+    /* ============ KEYFRAMES ============ */
+    @keyframes slideDown {
+      from { transform: translateY(-30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes fadeUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes bounceIn {
+      from { transform: scale(0.3); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    @keyframes shimmer {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes particleFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.35); }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+
+    /* ============ PRINT STYLES ============ */
+    @media print {
+      body { background: white; font-size: 12px; }
+      header { background: #FF6B4A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 16px; }
+      .config-panel, .list-actions, #ad-slot, footer, .add-item-row, .item-delete { display: none !important; }
+      .progress-container { box-shadow: none; border: 1px solid #ccc; }
+      .category-card { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+      .category-card.collapsed .category-items { display: block !important; }
+      main { padding: 0; }
+    }
+
+    @media (max-width: 480px) {
+      .dest-grid { grid-template-columns: repeat(3, 1fr); }
+      .list-actions { gap: 8px; }
+      .action-btn { padding: 10px 12px; font-size: 0.8rem; }
+      .btn-reset { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="header-emoji">🎒</span>
+  <h1>PackRight</h1>
+  <p class="tagline">Never forget your passport (or sunscreen) again</p>
+</header>
+
+<div class="progress-container" id="progress-container" style="display:none">
+  <div class="progress-header">
+    <span class="progress-label">Packing Progress</span>
+    <span class="progress-count" id="progress-count">0 / 0 packed</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<main>
+  <!-- Config Panel -->
+  <div class="config-panel" id="config-panel">
+    <div class="panel-title">✈️ Build Your Packing List</div>
+
+    <div class="section-label">Where are you going?</div>
+    <div class="dest-grid" id="dest-grid" role="group" aria-label="Destination type">
+      <button class="dest-btn" data-dest="beach" aria-pressed="false">
+        <span class="dest-icon">🏖️</span>Beach
+      </button>
+      <button class="dest-btn" data-dest="mountain" aria-pressed="false">
+        <span class="dest-icon">⛰️</span>Mountain
+      </button>
+      <button class="dest-btn" data-dest="city" aria-pressed="false">
+        <span class="dest-icon">🏙️</span>City
+      </button>
+      <button class="dest-btn" data-dest="camping" aria-pressed="false">
+        <span class="dest-icon">🏕️</span>Camping
+      </button>
+      <button class="dest-btn" data-dest="business" aria-pressed="false">
+        <span class="dest-icon">💼</span>Business
+      </button>
+    </div>
+
+    <div class="section-label">How long is your trip?</div>
+    <div class="length-grid" id="length-grid" role="group" aria-label="Trip length">
+      <button class="length-btn" data-length="weekend" aria-pressed="false">🗓️ Weekend<br><small style="font-weight:600;opacity:0.7">1–3 days</small></button>
+      <button class="length-btn" data-length="week" aria-pressed="false">🗓️ One Week<br><small style="font-weight:600;opacity:0.7">4–7 days</small></button>
+      <button class="length-btn" data-length="long" aria-pressed="false">🗓️ Two+ Weeks<br><small style="font-weight:600;opacity:0.7">8+ days</small></button>
+    </div>
+
+    <div class="section-label">What are you doing?</div>
+    <div class="activity-grid" id="activity-grid" role="group" aria-label="Activities">
+      <button class="activity-chip" data-activity="hiking" aria-pressed="false">🥾 Hiking</button>
+      <button class="activity-chip" data-activity="swimming" aria-pressed="false">🏊 Swimming</button>
+      <button class="activity-chip" data-activity="dining" aria-pressed="false">🍽️ Dining Out</button>
+      <button class="activity-chip" data-activity="sports" aria-pressed="false">⚽ Sports</button>
+      <button class="activity-chip" data-activity="photography" aria-pressed="false">📸 Photography</button>
+      <button class="activity-chip" data-activity="nightlife" aria-pressed="false">🎉 Nightlife</button>
+      <button class="activity-chip" data-activity="reading" aria-pressed="false">📚 Reading</button>
+      <button class="activity-chip" data-activity="yoga" aria-pressed="false">🧘 Yoga/Gym</button>
+      <button class="activity-chip" data-activity="skiing" aria-pressed="false">⛷️ Skiing</button>
+      <button class="activity-chip" data-activity="snorkeling" aria-pressed="false">🤿 Snorkeling</button>
+    </div>
+
+    <button class="generate-btn" id="generate-btn" aria-label="Generate packing list">
+      🌟 Generate My Packing List
+    </button>
+  </div>
+
+  <!-- List Section -->
+  <div id="list-section" class="list-section" style="display:none">
+    <div class="list-actions">
+      <button class="action-btn btn-share" id="share-btn" aria-label="Share packing list">🔗 Share Link</button>
+      <button class="action-btn btn-print" id="print-btn" aria-label="Print packing list">🖨️ Print</button>
+      <button class="action-btn btn-reset" id="reset-btn" aria-label="Start over">↩ Start Over</button>
+    </div>
+
+    <div id="categories-container"></div>
+
+    <div id="ad-slot" aria-label="Advertisement">
+      <div>📢 Advertisement</div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" id="empty-state">
+    <span class="empty-icon">🗺️</span>
+    <div class="empty-title">Where to next?</div>
+    <p class="empty-text">Pick your destination, trip length, and activities above — then generate your perfect packing list!</p>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  <span>Built by <a href="https://builtbycrew.online/" target="_blank" rel="noopener">BuiltByCrew</a> — a new app every day</span>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/BuiltByCrew/packright" target="_blank" rel="noopener" aria-label="View source on GitHub">
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:middle">
+      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+    </svg>
+  </a>
+  &nbsp;·&nbsp;
+  <a href="https://buymeacoffee.com/builtbycrew" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+</footer>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'appfactory_packright_state';
+
+  // ============ PACKING DATA ============
+  const BASE_ITEMS = {
+    documents: {
+      icon: '📄',
+      name: 'Documents & Money',
+      items: {
+        weekend: ['Passport / ID', 'Wallet & cash', 'Credit cards', 'Travel insurance docs'],
+        week: ['Passport / ID', 'Wallet & cash', 'Credit cards', 'Travel insurance docs', 'Vaccination records', 'Hotel confirmations'],
+        long: ['Passport / ID', 'Wallet & cash', 'Credit cards', 'Travel insurance docs', 'Vaccination records', 'Hotel confirmations', 'Visa documents', 'Emergency contacts list', 'Copies of all documents']
+      }
+    },
+    clothing: {
+      icon: '👕',
+      name: 'Clothing',
+      items: {
+        weekend: ['T-shirts × 2', 'Underwear × 3', 'Socks × 3', 'Pants / shorts × 2', 'Pyjamas', 'Light jacket'],
+        week: ['T-shirts × 5', 'Underwear × 7', 'Socks × 7', 'Pants / shorts × 4', 'Pyjamas × 2', 'Jacket / hoodie', 'Casual dress / outfit × 2'],
+        long: ['T-shirts × 8', 'Underwear × 10', 'Socks × 10', 'Pants × 4', 'Shorts × 3', 'Pyjamas × 2', 'Jacket', 'Smart outfit × 2', 'Casual dress × 3', 'Rain gear / poncho']
+      }
+    },
+    toiletries: {
+      icon: '🧴',
+      name: 'Toiletries',
+      items: {
+        weekend: ['Toothbrush & toothpaste', 'Deodorant', 'Shampoo (travel size)', 'Razor', 'Moisturiser'],
+        week: ['Toothbrush & toothpaste', 'Deodorant', 'Shampoo & conditioner', 'Body wash', 'Razor & blades', 'Moisturiser', 'Lip balm', 'Cotton buds'],
+        long: ['Toothbrush & toothpaste', 'Deodorant', 'Shampoo & conditioner', 'Body wash', 'Razor & blades', 'Moisturiser', 'Lip balm', 'Cotton buds', 'Nail clippers', 'Hair ties', 'Face wash', 'Perfume / cologne']
+      }
+    },
+    electronics: {
+      icon: '🔌',
+      name: 'Electronics',
+      items: {
+        weekend: ['Phone charger', 'Earphones / AirPods', 'Power bank'],
+        week: ['Phone charger', 'Earphones / AirPods', 'Power bank', 'Universal travel adapter', 'Laptop charger'],
+        long: ['Phone charger', 'Earphones / AirPods', 'Power bank', 'Universal travel adapter', 'Laptop + charger', 'Kindle / tablet', 'Multi-port USB hub']
+      }
+    },
+    health: {
+      icon: '💊',
+      name: 'Health & First Aid',
+      items: {
+        weekend: ['Pain relievers', 'Plasters / band-aids', 'Hand sanitiser', 'Prescription medications'],
+        week: ['Pain relievers', 'Plasters / band-aids', 'Hand sanitiser', 'Prescription medications', 'Antihistamines', 'Antidiarrheal tablets', 'Stomach settlers'],
+        long: ['Pain relievers', 'Plasters / band-aids', 'Hand sanitiser', 'Prescription medications', 'Antihistamines', 'Antidiarrheal tablets', 'Stomach settlers', 'Blister pads', 'Antiseptic cream', 'Rehydration salts']
+      }
+    }
+  };
+
+  const DESTINATION_EXTRAS = {
+    beach: {
+      clothing: ['Swimsuit × 2', 'Flip flops', 'Cover-up / sarong', 'Sun hat', 'UV rash guard'],
+      toiletries: ['Sunscreen SPF 50+', 'After-sun lotion', 'Insect repellent', 'Waterproof sunscreen']
+    },
+    mountain: {
+      clothing: ['Thermal base layers', 'Waterproof hiking boots', 'Thick wool socks × 3', 'Fleece jacket', 'Waterproof outer shell', 'Warm gloves & hat'],
+      health: ['Altitude sickness tablets', 'Extra pain reliever']
+    },
+    city: {
+      clothing: ['Smart casual outfit × 2', 'Comfortable walking shoes', 'Light scarf'],
+      documents: ['City transport card / Oyster', 'Museum / attraction tickets']
+    },
+    camping: {
+      clothing: ['Waterproof jacket', 'Warm base layer', 'Sturdy hiking boots', 'Warm hat', 'Fleece'],
+      health: ['Insect repellent (strong)', 'Blister plasters', 'Waterproof plasters', 'Tick remover']
+    },
+    business: {
+      clothing: ['Business shirts × 3', 'Smart trousers × 2', 'Blazer / suit jacket', 'Tie', 'Smart shoes', 'Belt'],
+      documents: ['Business cards', 'Laptop', 'Presentation materials', 'Company expenses card']
+    }
+  };
+
+  const ACTIVITY_EXTRAS = {
+    hiking: {
+      clothing: ['Moisture-wicking hiking socks', 'Trekking poles'],
+      health: ['Blister plasters', 'Knee support brace'],
+      extras: ['Trail map / compass', 'Water bottle (2L)', 'Energy bars / snacks', 'Headtorch + spare batteries']
+    },
+    swimming: {
+      clothing: ['Extra swimsuit', 'Swim goggles', 'Swim cap'],
+      toiletries: ['Waterproof sunscreen', 'After-swim hair treatment'],
+      extras: ['Waterproof dry bag', 'Towel (quick-dry)']
+    },
+    dining: {
+      clothing: ['Smart dinner outfit', 'Dress shoes'],
+      documents: ['Restaurant reservation confirmations']
+    },
+    sports: {
+      clothing: ['Sports / workout clothes × 3', 'Athletic socks × 4', 'Sports shoes / trainers'],
+      health: ['Sports tape / KT tape', 'Muscle rub / Voltaren']
+    },
+    photography: {
+      electronics: ['Camera + charger', 'Memory cards (× 3)', 'Lens cleaning kit', 'Tripod (compact)', 'Extra batteries'],
+      extras: ['Camera bag', 'Lens filter set']
+    },
+    nightlife: {
+      clothing: ['Going-out outfit × 2', 'Heels / smart shoes'],
+      extras: ['Ear plugs (for later!)', 'Portable phone charger']
+    },
+    reading: {
+      extras: ['Books / Kindle loaded', 'Book light', 'Reading glasses (if needed)']
+    },
+    yoga: {
+      clothing: ['Yoga / gym gear × 3', 'Sports bra / compression shorts'],
+      extras: ['Travel yoga mat', 'Resistance bands', 'Water bottle']
+    },
+    skiing: {
+      clothing: ['Ski jacket', 'Ski trousers', 'Thermal base layer × 2', 'Ski gloves', 'Neck gaiter', 'Thermal socks × 4'],
+      health: ['Lip balm with SPF', 'High-SPF sunscreen (for snow glare)'],
+      extras: ['Ski pass', 'Goggles', 'Hand warmers']
+    },
+    snorkeling: {
+      extras: ['Snorkel mask & fins', 'Underwater camera / GoPro', 'Rash guard', 'Waterproof dry bag']
+    }
+  };
+
+  const MISC_CATEGORIES = {
+    extras: { icon: '🎒', name: 'Extras & Gear' }
+  };
+
+  // ============ STATE ============
+  let state = {
+    destination: null,
+    length: null,
+    activities: [],
+    categories: {},
+    generated: false
+  };
+
+  // ============ HELPERS ============
+  function showToast(msg, duration = 2500) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch(e) { /* storage might be full */ }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch(e) { /* ignore */ }
+    return null;
+  }
+
+  function spawnParticles(x, y) {
+    const colors = ['#FF6B4A', '#2D8B55', '#F9D94E', '#ff8c6e', '#4db87a'];
+    for (let i = 0; i < 10; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = 6 + Math.random() * 8;
+      const angle = (Math.random() * 360) * (Math.PI / 180);
+      const dist = 40 + Math.random() * 60;
+      p.style.cssText = `
+        left: ${x}px; top: ${y}px;
+        width: ${size}px; height: ${size}px;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        --tx: ${Math.cos(angle) * dist}px;
+        --ty: ${Math.sin(angle) * dist - 20}px;
+        animation-delay: ${Math.random() * 0.1}s;
+        animation-duration: ${0.6 + Math.random() * 0.4}s;
+      `;
+      document.body.appendChild(p);
+      p.addEventListener('animationend', () => p.remove());
+    }
+  }
+
+  // ============ PROGRESS ============
+  function updateProgress() {
+    let total = 0, checked = 0;
+    Object.values(state.categories).forEach(cat => {
+      cat.items.forEach(item => {
+        total++;
+        if (item.checked) checked++;
+      });
+    });
+    const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-count').textContent = `${checked} / ${total} packed`;
+
+    if (total > 0 && checked === total) {
+      showToast('🎉 Everything packed! Time to go!', 3000);
+    }
+  }
+
+  // ============ BUILD LIST DATA ============
+  function buildListData() {
+    const cats = {};
+    const len = state.length || 'weekend';
+    const dest = state.destination || 'city';
+    const acts = state.activities || [];
+
+    // Helper to add items to a category
+    function addItems(catKey, items, catMeta) {
+      if (!cats[catKey]) {
+        const meta = BASE_ITEMS[catKey] || catMeta || MISC_CATEGORIES[catKey] || { icon: '📦', name: catKey };
+        cats[catKey] = {
+          icon: meta.icon,
+          name: meta.name,
+          items: []
+        };
+      }
+      items.forEach(text => {
+        if (!cats[catKey].items.find(i => i.text === text)) {
+          cats[catKey].items.push({ id: crypto.randomUUID(), text, checked: false });
+        }
+      });
+    }
+
+    // Base items per length
+    Object.entries(BASE_ITEMS).forEach(([key, cat]) => {
+      addItems(key, cat.items[len] || cat.items.weekend, cat);
+    });
+
+    // Destination extras
+    const destExtras = DESTINATION_EXTRAS[dest] || {};
+    Object.entries(destExtras).forEach(([catKey, items]) => addItems(catKey, items));
+
+    // Activity extras
+    acts.forEach(act => {
+      const actData = ACTIVITY_EXTRAS[act] || {};
+      Object.entries(actData).forEach(([catKey, items]) => {
+        const meta = catKey === 'extras'
+          ? MISC_CATEGORIES.extras
+          : (BASE_ITEMS[catKey] || { icon: '📦', name: catKey });
+        addItems(catKey, items, meta);
+      });
+    });
+
+    return cats;
+  }
+
+  // ============ RENDER ============
+  function renderCategories() {
+    const container = document.getElementById('categories-container');
+    container.innerHTML = '';
+
+    const catOrder = ['documents', 'clothing', 'toiletries', 'electronics', 'health', 'extras'];
+    const orderedKeys = [
+      ...catOrder.filter(k => state.categories[k]),
+      ...Object.keys(state.categories).filter(k => !catOrder.includes(k))
+    ];
+
+    orderedKeys.forEach((catKey, idx) => {
+      const cat = state.categories[catKey];
+      if (!cat) return;
+
+      const card = document.createElement('div');
+      card.className = 'category-card';
+      card.dataset.cat = catKey;
+      card.style.animationDelay = `${idx * 0.06}s`;
+
+      const checkedCount = cat.items.filter(i => i.checked).length;
+
+      const header = document.createElement('div');
+      header.className = 'category-header';
+      header.setAttribute('role', 'button');
+      header.setAttribute('tabindex', '0');
+      header.setAttribute('aria-expanded', 'true');
+      header.setAttribute('aria-label', `${cat.name} — ${checkedCount} of ${cat.items.length} checked`);
+
+      const iconEl = document.createElement('div');
+      iconEl.className = 'category-icon';
+      iconEl.setAttribute('aria-hidden', 'true');
+      iconEl.textContent = cat.icon;
+
+      const titleRow = document.createElement('div');
+      titleRow.className = 'category-title-row';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'category-name';
+      nameEl.textContent = cat.name;
+
+      const countEl = document.createElement('div');
+      countEl.className = 'category-count';
+      countEl.textContent = `${checkedCount} / ${cat.items.length} items`;
+
+      titleRow.appendChild(nameEl);
+      titleRow.appendChild(countEl);
+
+      const toggle = document.createElement('span');
+      toggle.className = 'category-toggle';
+      toggle.setAttribute('aria-hidden', 'true');
+      toggle.textContent = '▾';
+
+      header.appendChild(iconEl);
+      header.appendChild(titleRow);
+      header.appendChild(toggle);
+
+      header.addEventListener('click', () => {
+        card.classList.toggle('collapsed');
+        header.setAttribute('aria-expanded', !card.classList.contains('collapsed'));
+      });
+      header.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          header.click();
+        }
+      });
+
+      const list = document.createElement('ul');
+      list.className = 'category-items';
+      list.setAttribute('role', 'list');
+
+      cat.items.forEach(item => {
+        list.appendChild(createItemEl(catKey, item));
+      });
+
+      // Add item row
+      const addRow = document.createElement('div');
+      addRow.className = 'add-item-row';
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'add-item-input';
+      input.placeholder = `Add to ${cat.name}…`;
+      input.setAttribute('aria-label', `Add item to ${cat.name}`);
+      input.maxLength = 80;
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'add-item-btn';
+      addBtn.textContent = '+ Add';
+      addBtn.setAttribute('aria-label', `Add item to ${cat.name}`);
+
+      const doAdd = () => {
+        const text = input.value.trim();
+        if (!text) return;
+        const newItem = { id: crypto.randomUUID(), text, checked: false };
+        state.categories[catKey].items.push(newItem);
+        saveState();
+        list.appendChild(createItemEl(catKey, newItem));
+        input.value = '';
+        updateProgress();
+        refreshCategoryCount(card, catKey);
+        // Animate the new item
+        const lastLi = list.lastElementChild;
+        lastLi.style.opacity = '0';
+        lastLi.style.transform = 'translateX(-12px)';
+        requestAnimationFrame(() => {
+          lastLi.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+          lastLi.style.opacity = '1';
+          lastLi.style.transform = 'translateX(0)';
+        });
+        showToast(`✅ "${text}" added!`);
+      };
+
+      addBtn.addEventListener('click', doAdd);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') doAdd();
+      });
+
+      addRow.appendChild(input);
+      addRow.appendChild(addBtn);
+
+      card.appendChild(header);
+      card.appendChild(list);
+      card.appendChild(addRow);
+      container.appendChild(card);
+    });
+
+    updateProgress();
+  }
+
+  function createItemEl(catKey, item) {
+    const li = document.createElement('li');
+    li.className = 'checklist-item' + (item.checked ? ' checked' : '');
+    li.dataset.id = item.id;
+    li.setAttribute('role', 'listitem');
+
+    const checkbox = document.createElement('div');
+    checkbox.className = 'item-checkbox';
+    checkbox.setAttribute('role', 'checkbox');
+    checkbox.setAttribute('aria-checked', item.checked ? 'true' : 'false');
+    checkbox.setAttribute('tabindex', '0');
+    checkbox.setAttribute('aria-label', item.text);
+
+    const textEl = document.createElement('span');
+    textEl.className = 'item-text';
+    textEl.textContent = item.text;
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'item-delete';
+    delBtn.textContent = '✕';
+    delBtn.setAttribute('aria-label', `Remove ${item.text}`);
+
+    const toggleCheck = (e) => {
+      item.checked = !item.checked;
+      li.classList.toggle('checked', item.checked);
+      checkbox.setAttribute('aria-checked', item.checked ? 'true' : 'false');
+      checkbox.style.animation = 'checkPop 0.3s cubic-bezier(0.34,1.56,0.64,1)';
+      checkbox.addEventListener('animationend', () => { checkbox.style.animation = ''; }, { once: true });
+
+      if (item.checked) {
+        const rect = checkbox.getBoundingClientRect();
+        spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+
+      saveState();
+      updateProgress();
+      refreshCategoryCount(li.closest('.category-card'), catKey);
+    };
+
+    checkbox.addEventListener('click', toggleCheck);
+    checkbox.addEventListener('keydown', e => {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleCheck(e); }
+    });
+    textEl.addEventListener('click', toggleCheck);
+
+    delBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const catItems = state.categories[catKey].items;
+      const idx = catItems.findIndex(i => i.id === item.id);
+      if (idx !== -1) catItems.splice(idx, 1);
+      li.style.transition = 'opacity 0.25s ease, transform 0.25s ease, max-height 0.3s ease';
+      li.style.opacity = '0';
+      li.style.transform = 'translateX(20px)';
+      li.style.maxHeight = li.offsetHeight + 'px';
+      requestAnimationFrame(() => {
+        li.style.maxHeight = '0';
+        li.style.padding = '0';
+        li.style.margin = '0';
+        li.style.overflow = 'hidden';
+      });
+      li.addEventListener('transitionend', () => li.remove(), { once: true });
+      saveState();
+      updateProgress();
+      refreshCategoryCount(li.closest('.category-card'), catKey);
+    });
+    delBtn.addEventListener('keydown', e => {
+      if (e.key === 'Enter') delBtn.click();
+    });
+
+    li.appendChild(checkbox);
+    li.appendChild(textEl);
+    li.appendChild(delBtn);
+    return li;
+  }
+
+  function refreshCategoryCount(card, catKey) {
+    if (!card) return;
+    const cat = state.categories[catKey];
+    if (!cat) return;
+    const checked = cat.items.filter(i => i.checked).length;
+    const total = cat.items.length;
+    const countEl = card.querySelector('.category-count');
+    const headerEl = card.querySelector('.category-header');
+    if (countEl) countEl.textContent = `${checked} / ${total} items`;
+    if (headerEl) headerEl.setAttribute('aria-label', `${cat.name} — ${checked} of ${total} checked`);
+  }
+
+  // ============ GENERATE ============
+  function generateList(preserveChecked) {
+    const newCats = buildListData();
+
+    if (preserveChecked && state.categories) {
+      Object.entries(newCats).forEach(([key, cat]) => {
+        const oldCat = state.categories[key];
+        if (oldCat) {
+          cat.items.forEach(item => {
+            const old = oldCat.items.find(o => o.text === item.text);
+            if (old) item.checked = old.checked;
+          });
+        }
+      });
+    }
+
+    state.categories = newCats;
+    state.generated = true;
+    saveState();
+
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('list-section').style.display = 'block';
+    document.getElementById('progress-container').style.display = 'block';
+
+    renderCategories();
+    showToast('✈️ Packing list ready! Let\'s go!', 2000);
+
+    document.getElementById('list-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ============ SHARE ============
+  function encodeShareUrl() {
+    try {
+      const shareData = {
+        d: state.destination,
+        l: state.length,
+        a: state.activities,
+        c: {}
+      };
+      Object.entries(state.categories).forEach(([key, cat]) => {
+        shareData.c[key] = cat.items.map(i => ({ t: i.text, k: i.checked ? 1 : 0 }));
+      });
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(shareData))));
+      const url = new URL(window.location.href.split('?')[0]);
+      url.searchParams.set('p', encoded);
+      return url.toString();
+    } catch(e) {
+      return window.location.href;
+    }
+  }
+
+  function decodeShareUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const encoded = params.get('p');
+      if (!encoded) return false;
+      const shareData = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+      if (!shareData) return false;
+
+      state.destination = shareData.d;
+      state.length = shareData.l;
+      state.activities = shareData.a || [];
+
+      // Restore categories from share data
+      const baseCats = buildListData();
+      state.categories = {};
+
+      Object.entries(shareData.c || {}).forEach(([key, items]) => {
+        const baseCat = baseCats[key] || { icon: '📦', name: key };
+        state.categories[key] = {
+          icon: baseCat.icon,
+          name: baseCat.name,
+          items: items.map(i => ({
+            id: crypto.randomUUID(),
+            text: i.t,
+            checked: i.k === 1
+          }))
+        };
+      });
+
+      state.generated = true;
+      return true;
+    } catch(e) {
+      return false;
+    }
+  }
+
+  // ============ UI SYNC ============
+  function syncConfigUI() {
+    // Destination
+    document.querySelectorAll('.dest-btn').forEach(btn => {
+      const active = btn.dataset.dest === state.destination;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    // Length
+    document.querySelectorAll('.length-btn').forEach(btn => {
+      const active = btn.dataset.length === state.length;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    // Activities
+    document.querySelectorAll('.activity-chip').forEach(btn => {
+      const active = state.activities.includes(btn.dataset.activity);
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  // ============ EVENT LISTENERS ============
+  function setupEvents() {
+    // Destination buttons
+    document.querySelectorAll('.dest-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.destination = btn.dataset.dest;
+        document.querySelectorAll('.dest-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        saveState();
+      });
+    });
+
+    // Length buttons
+    document.querySelectorAll('.length-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.length = btn.dataset.length;
+        document.querySelectorAll('.length-btn').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        saveState();
+      });
+    });
+
+    // Activity chips
+    document.querySelectorAll('.activity-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.activity;
+        const idx = state.activities.indexOf(act);
+        if (idx === -1) {
+          state.activities.push(act);
+          btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
+        } else {
+          state.activities.splice(idx, 1);
+          btn.classList.remove('active');
+          btn.setAttribute('aria-pressed', 'false');
+        }
+        saveState();
+      });
+    });
+
+    // Generate button
+    document.getElementById('generate-btn').addEventListener('click', () => {
+      if (!state.destination) { showToast('👆 Pick a destination first!'); return; }
+      if (!state.length) { showToast('👆 Choose your trip length!'); return; }
+      generateList(false);
+    });
+
+    // Share
+    document.getElementById('share-btn').addEventListener('click', () => {
+      const url = encodeShareUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('🔗 Share link copied!');
+        }).catch(() => {
+          prompt('Copy this link:', url);
+        });
+      } else {
+        prompt('Copy this link:', url);
+      }
+    });
+
+    // Print
+    document.getElementById('print-btn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Reset
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      if (!confirm('Start over? Your current list will be cleared.')) return;
+      state = { destination: null, length: null, activities: [], categories: {}, generated: false };
+      saveState();
+      syncConfigUI();
+      document.getElementById('list-section').style.display = 'none';
+      document.getElementById('progress-container').style.display = 'none';
+      document.getElementById('empty-state').style.display = 'block';
+      document.getElementById('categories-container').innerHTML = '';
+      // Remove share param from URL
+      const url = new URL(window.location.href);
+      url.searchParams.delete('p');
+      window.history.replaceState({}, '', url.toString());
+    });
+  }
+
+  // ============ INIT ============
+  function init() {
+    setupEvents();
+
+    // Try to load from share URL first
+    if (decodeShareUrl()) {
+      syncConfigUI();
+      document.getElementById('empty-state').style.display = 'none';
+      document.getElementById('list-section').style.display = 'block';
+      document.getElementById('progress-container').style.display = 'block';
+      renderCategories();
+      showToast('🔗 Shared list loaded!', 2000);
+      return;
+    }
+
+    // Try to restore from localStorage
+    const saved = loadState();
+    if (saved) {
+      state = { ...state, ...saved };
+      // Ensure arrays
+      if (!Array.isArray(state.activities)) state.activities = [];
+
+      syncConfigUI();
+
+      if (state.generated && state.categories && Object.keys(state.categories).length > 0) {
+        document.getElementById('empty-state').style.display = 'none';
+        document.getElementById('list-section').style.display = 'block';
+        document.getElementById('progress-container').style.display = 'block';
+        renderCategories();
+      }
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
